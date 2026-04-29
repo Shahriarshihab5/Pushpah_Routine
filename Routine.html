@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Class Routine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0f1117;
+    color: #e8e8f0;
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 20px 14px;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 46px; height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #6b63ff, #9b59ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .header-title { font-size: 19px; font-weight: 800; letter-spacing: 0.3px; }
+  .online-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: #1a2a1a;
+    border: 1px solid #2a4a2a;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #5dea5d;
+    font-weight: 700;
+  }
+  .online-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #5dea5d;
+    box-shadow: 0 0 6px #5dea5d;
+    display: inline-block;
+  }
+
+  /* VIEW TOGGLE */
+  .view-toggle {
+    display: flex;
+    margin: 0 16px 16px;
+    background: #1a1d27;
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 11px;
+    border: none;
+    background: transparent;
+    color: #888;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.25s;
+  }
+  .toggle-btn.active {
+    background: linear-gradient(135deg, #6b63ff, #9b59ff);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(107,99,255,0.4);
+  }
+
+  /* DAY STRIP */
+  .day-strip {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .day-strip::-webkit-scrollbar { display: none; }
+  .day-btn {
+    min-width: 72px;
+    padding: 13px 10px;
+    border-radius: 16px;
+    border: 1.5px solid #2a2d3a;
+    background: #1a1d27;
+    color: #aaa;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.2s;
+  }
+  .day-btn:hover { border-color: #6b63ff; color: #c0bbff; }
+  .day-btn.active {
+    background: linear-gradient(135deg, #6b63ff, #9b59ff);
+    border-color: #6b63ff;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(107,99,255,0.5);
+    transform: translateY(-2px);
+  }
+  .day-btn.today:not(.active) { border-color: #6b63ff; color: #c0bbff; }
+  .day-num { font-size: 15px; font-weight: 800; }
+  .day-label { font-size: 11px; opacity: 0.75; font-weight: 600; }
+
+  /* CONTENT */
+  .content { padding: 0 16px; }
+
+  /* CLASS ROW */
+  .class-row { display: flex; gap: 12px; margin-bottom: 12px; }
+  .time-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 52px;
+    padding-top: 4px;
+  }
+  .time-start, .time-end {
+    font-size: 11px;
+    color: #777;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .time-line {
+    width: 2px; height: 13px;
+    background: #2a2d3a;
+    margin: 3px 0;
+    border-radius: 2px;
+  }
+
+  .class-card {
+    flex: 1;
+    background: #1a1d27;
+    border: 1px solid #2a2d3a;
+    border-radius: 18px;
+    padding: 16px 18px;
+    border-left: 4px solid #6b63ff;
+    animation: fadeUp 0.3s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .class-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #e8e8f0;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .class-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+  .detail-label { font-size: 13px; color: #666; font-weight: 600; }
+  .detail-value { font-size: 13px; font-weight: 700; color: #ccc; }
+
+  /* BREAK */
+  .break-card {
+    background: repeating-linear-gradient(45deg, #1a1d27, #1a1d27 10px, #1e2130 10px, #1e2130 20px);
+    border: 1px solid #2a2d3a;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .break-title { font-size: 14px; font-weight: 700; color: #bbb; margin-bottom: 4px; }
+  .break-time { font-size: 13px; color: #666; font-weight: 600; }
+  .break-icon { font-size: 26px; opacity: 0.55; }
+
+  /* NO CLASS */
+  .no-class {
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 20px;
+    color: #666;
+  }
+
+  /* WEEK VIEW */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .week-day-col {
+    background: #1a1d27;
+    border-radius: 16px;
+    padding: 12px;
+    border: 1px solid #2a2d3a;
+  }
+  .week-day-header {
+    font-size: 13px;
+    font-weight: 800;
+    color: #888;
+    margin-bottom: 10px;
+    text-align: center;
+    padding: 5px 0;
+    border-radius: 8px;
+  }
+  .week-day-header.active-day {
+    background: rgba(107,99,255,0.15);
+    color: #c0bbff;
+  }
+  .week-card {
+    background: #111320;
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    border-left: 3px solid #6b63ff;
+  }
+  .week-card-code { font-size: 13px; font-weight: 800; color: #c0bbff; }
+  .week-card-time { font-size: 11px; color: #666; margin-top: 2px; font-weight: 600; }
+  .week-card-room { font-size: 11px; color: #888; margin-top: 1px; font-weight: 600; }
+
+  /* HIDDEN */
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="avatar">🎓</div>
+      <span class="header-title">Student</span>
+    </div>
+    <div class="online-badge">
+      <span class="online-dot"></span>
+      Online
+    </div>
+  </div>
+
+  <!-- View Toggle -->
+  <div class="view-toggle">
+    <button class="toggle-btn active" id="btn-day" onclick="switchView('day')">📅 Day View</button>
+    <button class="toggle-btn" id="btn-week" onclick="switchView('week')">📆 Week View</button>
+  </div>
+
+  <!-- Day Strip -->
+  <div class="day-strip" id="day-strip"></div>
+
+  <!-- Content -->
+  <div class="content">
+    <div id="day-view"></div>
+    <div id="week-view" class="hidden week-grid"></div>
+  </div>
+
+</div>
+
+<script>
+const schedule = {
+  Sunday: [
+    { time: "11:00 - 11:50", course: "Research Methodology", code: "AKP", section: "C", room: "303", teacher: "AKP" },
+    { time: "11:50 - 12:40", course: "Accounting Theory",    code: "KB",  section: "A", room: "401", teacher: "KB"  },
+  ],
+  Monday: [
+    { time: "11:00 - 11:50", course: "Investment Analysis & Portfolio Management",   code: "AA", section: "A", room: "303", teacher: "AA" },
+    { time: "11:50 - 12:40", course: "Advanced Auditing and Professional Ethics",    code: "TI", section: "A", room: "401", teacher: "TI" },
+  ],
+  Tuesday: [
+    { time: "10:10 - 11:00", course: "Organizational Behaviour",        code: "MSK", section: "A", room: "303", teacher: "MSK" },
+    { time: "11:00 - 11:50", course: "Accounting Information System",   code: "AZ",  section: "A", room: "303", teacher: "AZ"  },
+    { time: "11:50 - 12:40", course: "Advanced Accounting",             code: "MUM", section: "A", room: "303", teacher: "MUM" },
+  ],
+  Wednesday: [
+    { time: "10:10 - 11:00", course: "Accounting Theory",                            code: "KB",  section: "A", room: "301", teacher: "KB"  },
+    { time: "11:00 - 11:50", course: "Organizational Behaviour",                     code: "MSK", section: "A", room: "301", teacher: "MSK" },
+    { time: "11:50 - 12:40", course: "Advanced Auditing and Professional Ethics",    code: "TI",  section: "A", room: "301", teacher: "TI"  },
+  ],
+};
+
+const teacherColors = {
+  AKP: "#7C9EFF", KB: "#FF9F7C", AA: "#7CEFB5",
+  TI: "#FFD97C",  MSK: "#C47CFF", AZ: "#7CE8FF", MUM: "#FF7CB0",
+};
+
+const dayOrder = ["Sunday", "Monday", "Tuesday", "Wednesday"];
+const dayShortMap = { Sunday:"Sun", Monday:"Mon", Tuesday:"Tue", Wednesday:"Wed" };
+
+const todayName = new Date().toLocaleDateString("en-US", { weekday: "long" });
+let selectedDay = dayOrder.includes(todayName) ? todayName : "Sunday";
+let currentView = "day";
+
+function switchView(v) {
+  currentView = v;
+  document.getElementById("btn-day").classList.toggle("active", v === "day");
+  document.getElementById("btn-week").classList.toggle("active", v === "week");
+  document.getElementById("day-view").classList.toggle("hidden", v !== "day");
+  document.getElementById("week-view").classList.toggle("hidden", v !== "week");
+}
+
+function renderDayStrip() {
+  const strip = document.getElementById("day-strip");
+  strip.innerHTML = "";
+  dayOrder.forEach(day => {
+    const btn = document.createElement("button");
+    btn.className = "day-btn" +
+      (day === selectedDay ? " active" : "") +
+      (day === todayName && day !== selectedDay ? " today" : "");
+    btn.innerHTML = `<span class="day-num">${dayShortMap[day]}</span><span class="day-label">${day}</span>`;
+    btn.onclick = () => { selectedDay = day; renderDayStrip(); renderDayView(); };
+    strip.appendChild(btn);
+  });
+}
+
+function renderDayView() {
+  const container = document.getElementById("day-view");
+  const classes = schedule[selectedDay] || [];
+  if (!classes.length) {
+    container.innerHTML = `<div class="no-class">🎉 No classes today!</div>`;
+    return;
+  }
+
+  let html = "";
+  classes.forEach((cls, i) => {
+    const [start, end] = cls.time.split(" - ");
+    const color = teacherColors[cls.teacher] || "#7C9EFF";
+
+    html += `
+    <div class="class-row">
+      <div class="time-col">
+        <span class="time-start">${start}</span>
+        <div class="time-line"></div>
+        <div class="time-line"></div>
+        <div class="time-line"></div>
+        <span class="time-end">${end}</span>
+      </div>
+      <div class="class-card" style="animation-delay:${i * 0.07}s">
+        <div class="class-title">${cls.course}</div>
+        <div class="class-detail">
+          <span class="detail-label">Code</span>
+          <span class="detail-value">${cls.code}</span>
+        </div>
+        <div class="class-detail">
+          <span class="detail-label">Section</span>
+          <span class="detail-value">${cls.section}</span>
+        </div>
+        <div class="class-detail">
+          <span class="detail-label">Teacher</span>
+          <span class="detail-value" style="color:${color}">${cls.teacher}</span>
+        </div>
+        <div class="class-detail">
+          <span class="detail-label">Room</span>
+          <span class="detail-value">${cls.room}</span>
+        </div>
+      </div>
+    </div>`;
+
+    // break between classes if times don't connect
+    if (i < classes.length - 1) {
+      const nextStart = classes[i + 1].time.split(" - ")[0];
+      if (end !== nextStart) {
+        html += `
+        <div class="break-card">
+          <div>
+            <div class="break-title">Break Time</div>
+            <div class="break-time">${end} – ${nextStart}</div>
+          </div>
+          <span class="break-icon">☕</span>
+        </div>`;
+      }
+    }
+  });
+
+  container.innerHTML = html;
+}
+
+function renderWeekView() {
+  const container = document.getElementById("week-view");
+  container.innerHTML = "";
+  dayOrder.forEach(day => {
+    const col = document.createElement("div");
+    col.className = "week-day-col";
+
+    const header = document.createElement("div");
+    header.className = "week-day-header" + (day === todayName ? " active-day" : "");
+    header.textContent = day;
+    col.appendChild(header);
+
+    schedule[day].forEach(cls => {
+      const card = document.createElement("div");
+      card.className = "week-card";
+      card.innerHTML = `
+        <div class="week-card-code">${cls.code}</div>
+        <div class="week-card-time">${cls.time}</div>
+        <div class="week-card-room">Room ${cls.room}</div>`;
+      col.appendChild(card);
+    });
+
+    container.appendChild(col);
+  });
+}
+
+// Init
+renderDayStrip();
+renderDayView();
+renderWeekView();
+</script>
+</body>
+</html>
